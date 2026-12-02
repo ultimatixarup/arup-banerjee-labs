@@ -42,6 +42,7 @@
     input_kind: { sample: 1, sample_transcript: 1, own: 1 },
     nav_clicked: {
       hub: 1, "agent-health-checker": 1, "cloud-bill-smell": 1,
+      "prompt-cache-miss": 1,
       "observability-gap-finder": 1, "case-study": 1, playbook: 1,
       "module-01": 1, "module-02": 1, "module-03": 1, "module-04": 1
     },
