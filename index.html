@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Arup Banerjee Labs — Free-forever client-side tools</title>
-  <meta name="description" content="Arup Banerjee Labs: Agent Health Checker, Cloud Bill Smell Detector, Observability Gap Finder, GLP-1 Support. Free forever, client-side only, no upload." />
+  <meta name="description" content="Arup Banerjee Labs: Agent Health Checker, Cloud Bill Smell Detector, Prompt Cache Miss Estimator, Observability Gap Finder, GLP-1 Support. Free forever, client-side only, no upload." />
   <meta name="author" content="Arup Kumar Banerjee — Little Elm, Texas" />
   <link rel="stylesheet" href="shared/labs.css" />
 </head>
@@ -21,7 +21,7 @@
     <section class="hero">
       <h1>Free scorecards for people who <span>ship agents &amp; platforms</span>.</h1>
       <p class="hero-lead">
-        Paste an agent config, a cloud bill export you already own, or an observability inventory —
+        Paste an agent config, a cloud bill export you already own, an LLM usage log, or an observability inventory —
         get a reliability / smell / gaps report in your browser. Built by Arup Kumar Banerjee · Little Elm, Texas
         (Global SRE · LangGraph / AI agents · Observability · OpenShift).
         Also here: <strong>GLP-1 Support</strong>, a free, private organizer for people on or coming off GLP-1 medicines (educational only — not medical advice).
@@ -51,6 +51,11 @@
         <h3>Cloud Bill Smell Detector</h3>
         <p>Paste your AWS/GCP/Azure cost CSV or JSON export. Heuristic smells for egress, NAT, idle-ish lines, metrics creep. No cloud login. Heuristic checker, not a security audit.</p>
         <a class="open" href="cloud-bill-smell/index.html" data-count="nav_clicked" data-detail="cloud-bill-smell">Open tool →</a>
+      </article>
+      <article class="card hub-card">
+        <h3>Prompt Cache Miss Estimator</h3>
+        <p>Paste or drop an LLM usage log (CSV, JSON, or JSONL). See which idle gaps would miss a 5-minute, 30-minute, or 1-hour prompt cache, and a rough cost of those misses using prices you can edit. Sample data included. Heuristic estimate, not a billing statement. Nothing is uploaded.</p>
+        <a class="open" href="prompt-cache-miss/index.html" data-count="nav_clicked" data-detail="prompt-cache-miss">Open tool →</a>
       </article>
       <article class="card hub-card">
         <h3>Observability Gap Finder</h3>
@@ -97,7 +102,7 @@
     <section class="section" id="how" aria-labelledby="how-title">
       <h2 id="how-title">How to use it</h2>
       <ol class="howto">
-        <li class="card"><div class="step-n" aria-hidden="true">1</div><h3>Pick a tool</h3><p>Agent config → Agent Health Checker. Cost export → Cloud Bill Smell Detector. Monitoring stack → Observability Gap Finder.</p></li>
+        <li class="card"><div class="step-n" aria-hidden="true">1</div><h3>Pick a tool</h3><p>Agent config → Agent Health Checker. Cost export → Cloud Bill Smell Detector. LLM usage log → Prompt Cache Miss Estimator. Monitoring stack → Observability Gap Finder.</p></li>
         <li class="card"><div class="step-n" aria-hidden="true">2</div><h3>Paste your own text</h3><p>A config, a cost CSV/JSON you exported yourself, or a short stack description. Or tap “Load sample” to try a fictional one first.</p></li>
         <li class="card"><div class="step-n" aria-hidden="true">3</div><h3>Fix the high findings first</h3><p>Work down from high severity, then copy the Markdown report. Redact secrets before you share a screenshot.</p></li>
       </ol>
@@ -142,7 +147,8 @@
           They never include pasted text, findings, secrets, account IDs, names, costs, the page title, or the address you came from. No cookies and no account.
           Counts use <a href="https://www.goatcounter.com/" rel="noopener noreferrer">GoatCounter</a> and are skipped if your browser sends Do Not Track or Global Privacy Control.
           The optional “Get updates” form sends only your email address to the list provider (Buttondown).
-          GLP-1 Support has no counts and no signup at all. Every tool here is free forever.
+          GLP-1 Support has no counts and no signup at all. The Prompt Cache Miss Estimator does not load the counter and has no signup. The usage log stays in the tab.
+          Every tool here is free forever.
         </p>
         <p style="margin:.75rem 0 0;color:var(--muted);font-size:.92rem">
           If a check looks wrong, <a href="https://github.com/ultimatixarup/arup-banerjee-labs/issues/new/choose" rel="noopener noreferrer">tell me on GitHub</a>.

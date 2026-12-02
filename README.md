@@ -5,9 +5,10 @@ Free-forever, client-side scorecards:
 1. `agent-health-checker/` — AI Agent Health Checker: config / prompt mode (8 engineering checks + 9 customer-safety checks) and chat-transcript mode (9 checks). Heuristic keyword checker, not a security audit.
 2. `cloud-bill-smell/` — Cloud Bill Smell Detector (user-owned CSV/JSON only)
 3. `observability-gap-finder/` — Observability Gap Finder
-4. `glp1-support/` — GLP-1 Support (free, private organizer; not medical advice)
-5. `case-study/` — Controlled local test of a scripted chatbot for a fictional business (Example Family Dental); not a real customer
-6. `playbook/` — The Agentic AI Career Playbook. Free, static, no signup, nothing to buy. Module 1 is available; modules 2–4 have coming-soon pages; modules 5–8 are listed on the playbook index only.
+4. `prompt-cache-miss/` — Prompt Cache Miss Estimator. Paste a CSV, JSON, or JSONL usage log; count likely prompt-cache misses at 5 minutes, 30 minutes, and 1 hour; estimate the extra spend with an editable price table. Heuristic, not a billing statement. No upload, no signup, no analytics. `connect-src 'none'`. Fixture check: `node tests/prompt-cache-miss.test.js`.
+5. `glp1-support/` — GLP-1 Support (free, private organizer; not medical advice)
+6. `case-study/` — Controlled local test of a scripted chatbot for a fictional business (Example Family Dental); not a real customer
+7. `playbook/` — The Agentic AI Career Playbook. Free, static, no signup, nothing to buy. Module 1 is available; modules 2–4 have coming-soon pages; modules 5–8 are listed on the playbook index only.
 
 Hub: `index.html`
 
@@ -46,6 +47,7 @@ All account values live in one file: **`shared/labs-config.js`**. `GOATCOUNTER_C
 - **Share feedback / testimonial**: a link to a separate hosted form. Nothing is published automatically; quotes are hand-approved
   and only used with the OK-to-quote box ticked.
 - **GLP-1 Support**: no counts, no email signup. Only a plain link to a separate usability form (no health questions).
+- **Prompt Cache Miss Estimator**: no counts and no signup. The usage log stays in the tab (`connect-src 'none'`). The hub link to it is a normal `nav_clicked` / `prompt-cache-miss` event; the tool page does not load the counter.
 
 Test the counting allow-list: `node tests/labs-counts.test.js` (no network; checks that nothing but the fixed strings in `shared/EVENTS.md` can be sent).
 

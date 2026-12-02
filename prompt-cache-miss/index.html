@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Cache Miss Estimator — Arup Banerjee Labs</title>
+  <meta name="description" content="Estimate prompt-cache misses from a usage log you already have. 5-minute, 30-minute, and 1-hour TTLs. In your browser. Nothing is uploaded." />
+  <meta name="author" content="Arup Kumar Banerjee — Little Elm, Texas" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../shared/labs.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">PC</div>
+        <div>Prompt Cache Miss Estimator<span class="brand-sub">Arup Banerjee Labs · your log only · nothing uploaded</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="hub-link" href="../index.html">← Labs hub</a>
+        <div class="badge-privacy">Nothing uploaded · no signup</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>See which idle gaps <span>miss the prompt cache</span>.</h1>
+      <p class="hero-lead pcm-lead">
+        Paste or drop a usage log you already exported. The page groups requests by session or prompt prefix when it can,
+        measures the idle gap before each request, and counts likely cache misses at 5 minutes, 30 minutes, and 1 hour.
+        It then estimates what those misses cost, and what a longer TTL or a keep-alive would have saved.
+      </p>
+      <p class="heuristic-label" role="note"><strong>Heuristic estimate, not a billing statement.</strong>
+        A short gap is not proof of a cache hit, and a long gap is not proof of a miss. The real cache also depends on an exact prefix match, which this page cannot see.
+        Dollar amounts use the editable price table below.</p>
+      <p class="privacy-line"><strong>Nothing is uploaded.</strong> There are no network calls with your log. There is no signup and no analytics on the data.
+        The page’s Content-Security-Policy blocks network requests. A run counter and your edited prices stay in this browser only.</p>
+      <div class="trust">
+        <span>Client-side only</span>
+        <span>No account</span>
+        <span>Free forever</span>
+        <span>Sample data included</span>
+      </div>
+    </section>
+
+    <div class="panel-grid">
+      <section class="card drop-target" id="drop">
+        <h2>1 · Paste or drop a usage log</h2>
+        <label class="field-label" for="input">CSV, JSON, or JSONL</label>
+        <textarea id="input" class="input" spellcheck="false" placeholder="timestamp,input_tokens,cached_input_tokens,cache_write_tokens,output_tokens,model,session_id&#10;2026-01-01T12:00:00Z,200,0,8000,400,example-model,example-session"></textarea>
+        <div class="file-row">
+          <label class="field-label" for="file">Or choose a file</label>
+          <input type="file" id="file" accept=".csv,.json,.jsonl,.txt,text/csv,application/json,text/plain" />
+        </div>
+        <div class="toolbar">
+          <button type="button" class="primary" id="btn-run">Estimate misses</button>
+          <button type="button" id="btn-sample">Load sample CSV</button>
+          <button type="button" id="btn-sample-jsonl">Load sample JSONL</button>
+          <button type="button" class="ghost" id="btn-clear">Clear</button>
+        </div>
+        <p class="hint">Sample buttons load fictional rows labeled <span class="mono">sample-</span>. They are not your bill. Drop a <span class="mono">.csv</span>, <span class="mono">.json</span>, or <span class="mono">.jsonl</span> file on this card.</p>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2>2 · Summary</h2>
+        <div id="sample-flag" class="sample-banner hidden" role="status"><strong>Sample data.</strong> These requests are fictional. This is not your usage and not a bill.</div>
+        <div id="results-empty" class="results-empty">Paste a log, drop a file, or load the sample data.</div>
+        <div id="results-body" class="hidden">
+          <div class="stat-grid">
+            <div class="stat"><span class="k">Requests</span><span class="v" id="stat-requests">0</span><span class="s" id="stat-groups">—</span></div>
+            <div class="stat hot"><span class="k">Likely misses · 5 min</span><span class="v" id="stat-miss-5">0</span><span class="s" id="stat-miss-5-sub">—</span></div>
+            <div class="stat"><span class="k">Likely misses · 30 min</span><span class="v" id="stat-miss-30">0</span><span class="s" id="stat-miss-30-sub">—</span></div>
+            <div class="stat"><span class="k">Likely misses · 1 hour</span><span class="v" id="stat-miss-60">0</span><span class="s" id="stat-miss-60-sub">—</span></div>
+            <div class="stat hot"><span class="k">Est. wasted spend</span><span class="v" id="stat-waste">—</span><span class="s" id="stat-waste-sub">—</span></div>
+          </div>
+          <p id="lead" class="callout"></p>
+          <div class="actions-row">
+            <button type="button" id="btn-copy">Copy summary</button>
+          </div>
+          <p class="hint">Redact session ids before you share a screenshot or the summary.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="section hidden" id="detail">
+      <h2>Idle gaps and TTL comparison</h2>
+      <div class="two-col">
+        <div class="card">
+          <h2>Idle-gap histogram</h2>
+          <p class="hint tight">Gaps inside each group, after sorting by time. The first request in a group has no gap.</p>
+          <div id="hist" role="img" aria-label="Idle gap histogram"></div>
+          <p class="hint">Span of the log: <strong id="span">—</strong>.
+            Tokens read as fresh input <strong id="tok-fresh">0</strong>,
+            cache read <strong id="tok-read">0</strong>,
+            cache write <strong id="tok-write">0</strong>,
+            output <strong id="tok-out">0</strong>.
+            At the price table, the log’s own token fields add up to about <strong id="logged-cost">—</strong>. That reconstruction is still not an invoice.</p>
+        </div>
+        <div class="card">
+          <h2>What a longer TTL would change</h2>
+          <div class="table-wrap">
+            <table class="pcm">
+              <thead>
+                <tr>
+                  <th>TTL</th>
+                  <th>Likely misses</th>
+                  <th>From gaps</th>
+                  <th>Cold starts</th>
+                  <th>Est. gap waste</th>
+                  <th>Saved vs 5 min</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="ttl-5m"></tr>
+                <tr id="ttl-30m"></tr>
+                <tr id="ttl-1h"></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">Keep-alive inside 5 minutes, before the cost of those calls: <strong id="keep-alive">—</strong>. That is the same as the 5-minute gap waste. It does not remove cold starts.</p>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <h2>By session or prefix</h2>
+        <div class="table-wrap">
+          <table class="pcm">
+            <thead>
+              <tr>
+                <th>Group</th>
+                <th>Model</th>
+                <th>Requests</th>
+                <th>Gap misses · 5 min</th>
+                <th>30 min</th>
+                <th>1 hour</th>
+                <th>Est. waste · 5 min</th>
+                <th>Median gap</th>
+              </tr>
+            </thead>
+            <tbody id="session-body"></tbody>
+          </table>
+        </div>
+        <p class="hint hidden" id="session-more"></p>
+        <h2 class="check-group">How to read this run</h2>
+        <ul class="notes" id="notes"></ul>
+      </div>
+    </section>
+
+
+    <section class="section" id="prices">
+      <h2>Price table</h2>
+      <div class="card">
+        <p class="hint tight">Example starting points so the estimate can run before you type anything. <strong>Check your provider's current pricing.</strong> These numbers are not a price list, not a quote, and not your invoice. A row matches when the model id contains that text. <code>*</code> is the fallback. Prices are dollars per million tokens.</p>
+        <div class="price-wrap">
+          <table class="price">
+            <thead>
+              <tr>
+                <th>Model contains</th>
+                <th>Input $ / 1M</th>
+                <th>Cached read $ / 1M</th>
+                <th>Cache write $ / 1M</th>
+                <th>Output $ / 1M</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="price-body"></tbody>
+          </table>
+        </div>
+        <div class="option-row">
+          <div>
+            <label class="field-label" for="miss-billing">On a miss, price the prefix as</label>
+            <select id="miss-billing" class="input mode-select">
+              <option value="auto">Auto — cache write if the log shows writes, otherwise full input</option>
+              <option value="input">Full input price (typical automatic cache)</option>
+              <option value="write">Cache write price (typical explicit cache)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="assumed-prefix">Assumed shared prefix, tokens (optional)</label>
+            <input id="assumed-prefix" class="mini-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Auto from the log" />
+          </div>
+        </div>
+        <p class="hint">The assumed prefix is used only on rows that do not already report cache-read or cache-write tokens. Leave it blank to use the median cache size in the group, or the smallest prompt when the log has no cache columns.</p>
+        <div class="price-actions">
+          <button type="button" id="btn-add-price">Add a model row</button>
+          <button type="button" class="ghost" id="btn-reset-prices">Reset example prices</button>
+        </div>
+        <p class="hint">Edited prices are saved only in this browser. Reset puts the example rates back. Estimate again after you change a price.</p>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <h2>How the estimate works</h2>
+      <div class="card">
+        <ul class="notes">
+          <li>Rows are grouped by <code>session_id</code> (or conversation / thread id) when that column exists. Otherwise by a prompt-prefix or cache-key column. Otherwise the file is one stream.</li>
+          <li>Inside a group, rows are sorted by time. The idle gap is the time since the previous request. A gap greater than or equal to the TTL is a likely miss. The first request in the group is a cold start at every TTL.</li>
+          <li>The shared prefix is the cache-read or cache-write size on that row. If a row has neither, the page uses the median cache size in the group, or the smallest prompt when the group has no cache columns. You can type an assumed prefix instead.</li>
+          <li>Waste is the prefix priced as a miss minus the same prefix priced as a cache read. Output tokens and the varying tail of the prompt are not treated as savings. Auto mode uses the cache-write price when the log shows cache writes, and the full input price otherwise.</li>
+          <li>Savings for a 30-minute or 1-hour TTL are the 5-minute gap waste minus the gap waste at the longer TTL. Cold starts stay in both, so they cancel out of the savings.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="limits">
+      <h2>Limitations</h2>
+      <div class="card">
+        <ul class="notes">
+          <li>This is a heuristic estimate, not a billing statement. Your provider’s invoice is the bill.</li>
+          <li>A cache hit needs the same prefix, not just a short gap. Changing the system prompt, tools, or a cache breakpoint still misses inside the TTL. This page does not see the prompt unless you pass a prefix id.</li>
+          <li>A long gap can still be a hit if another request that is not in this file refreshed the cache.</li>
+          <li>The first row of each group is a cold start. If the cache was already warm, misses are overstated.</li>
+          <li>A date with no clock time is not a request log. The page will say so. Daily totals make every later row look like a miss.</li>
+          <li>Providers disagree on whether input tokens include cached tokens, and on whether a miss is a cache write or full input. Wrong columns mean wrong dollars. OpenAI-style <code>prompt_tokens</code> are treated as a total that includes cached tokens. Anthropic-style <code>input_tokens</code> plus cache-read and cache-write fields are treated as separate pieces.</li>
+          <li>One cache-write price is used for every TTL. Some providers charge more to write a 1-hour cache than a 5-minute cache.</li>
+          <li>Keep-alive savings do not subtract the keep-alive calls. A keep-alive only helps if it sends the same prefix.</li>
+          <li>Batch discounts, long-context surcharges, priority tiers, and tool tokens billed outside these columns are not modeled.</li>
+          <li>Grouping by session merges every request in that session. If the session switches prompts, shared-cache savings are overstated. A prefix id is the better column when you have one.</li>
+          <li>Timestamps with no timezone are read as UTC.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="template">
+      <h2>Generic CSV template</h2>
+      <div class="card">
+        <p class="hint tight">Header plus two example rows. Replace the example rows. <a href="template.csv" download>Download template.csv</a>.
+          The built-in sample is a separate fictional log: <a href="sample-usage.csv" download>sample-usage.csv</a>.</p>
+        <pre class="template-pre">timestamp,input_tokens,cached_input_tokens,cache_write_tokens,output_tokens,model,session_id,prompt_prefix
+2026-01-01T12:00:00Z,1500,0,8000,400,example-model,example-session,example-prefix
+2026-01-01T12:02:00Z,200,8000,0,180,example-model,example-session,example-prefix</pre>
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>timestamp</code></td><td>When the request was sent. ISO 8601 is best (<code>2026-01-01T12:00:00Z</code>). A date and time with no timezone is read as UTC. Unix seconds or milliseconds also work.</td></tr>
+              <tr><td><code>input_tokens</code></td><td>Uncached input tokens. Do not include tokens served from cache. If your export’s prompt total already includes cached tokens, name that column <code>prompt_tokens</code> instead.</td></tr>
+              <tr><td><code>cached_input_tokens</code></td><td>Tokens read from an existing prompt cache. <code>cached_tokens</code> and <code>cache_read_input_tokens</code> are accepted too.</td></tr>
+              <tr><td><code>cache_write_tokens</code></td><td>Tokens written into the cache on this request. Use 0 if your provider bills cache writes as normal input. <code>cache_creation_input_tokens</code> is accepted, including 5-minute and 1-hour ephemeral writes.</td></tr>
+              <tr><td><code>output_tokens</code></td><td>Completion tokens. <code>completion_tokens</code> is accepted too.</td></tr>
+              <tr><td><code>model</code></td><td>Model id, so the price table can match it. Optional.</td></tr>
+              <tr><td><code>session_id</code></td><td>Conversation or session id. Optional. When any row has one, gaps are measured inside each session. <code>conversation_id</code> and <code>thread_id</code> work too.</td></tr>
+              <tr><td><code>prompt_prefix</code></td><td>A stable id for the cached prefix. A hash is enough — do not paste the prompt. Optional, and used only when there is no session id. <code>cache_key</code> and <code>prompt_hash</code> work too.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Also accepted: a JSON array, a JSON object with a <code>data</code>, <code>requests</code>, or <code>results</code> array, and JSONL (one object per line). Nested <code>usage</code> objects are read, including Anthropic cache-read and cache-creation fields and OpenAI <code>prompt_tokens_details.cached_tokens</code> or <code>input_tokens_details.cached_tokens</code>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Why this exists</h2>
+      <div class="card why-card">
+        <p>Prompt caches expire quickly. A common Claude-style default is about 5 minutes, and a common GPT-style cache is about 30 minutes, so a coffee break can turn the next call into a full-price prefix.
+          The miss does not announce itself. It shows up later as input tokens that could have been cache reads.
+          The practical advice is to measure it from a usage export you already have. This page does that math in the browser and stops there.</p>
+        <p>If a result looks wrong, <a href="https://github.com/ultimatixarup/arup-banerjee-labs/issues/new/choose" rel="noopener noreferrer">tell me on GitHub</a>. A short description is enough — do not paste a real usage log.</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>Built by <strong>Arup Kumar Banerjee</strong> · Little Elm, Texas · Arup Banerjee Labs · <a href="mailto:arupkumar.banerjee@gmail.com">arupkumar.banerjee@gmail.com</a></div>
+      <div>Also on Labs: <a href="../agent-health-checker/index.html">Agent Health Checker</a> · <a href="../cloud-bill-smell/index.html">Cloud Bill Smell Detector</a> · <a href="../observability-gap-finder/index.html">Observability Gap Finder</a> · <a href="../index.html">Hub</a></div>
+      <div>Runs in this browser: <strong id="local-runs">0</strong>. That count stays on this device. It is not sent anywhere.</div>
+      <div>Personal project built on my own time. Not affiliated with or endorsed by my employer.</div>
+    </footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="estimate.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

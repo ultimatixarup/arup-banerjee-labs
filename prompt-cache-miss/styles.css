@@ -1,0 +1,76 @@
+.header-actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.pcm-lead { max-width: 68ch; }
+.privacy-line {
+  color: var(--muted); font-size: .92rem; max-width: 70ch; margin: 0 0 1.25rem;
+  border-left: 3px solid var(--accent-2); padding-left: .75rem;
+}
+.sample-banner {
+  border: 1px solid rgba(91, 140, 255, .45);
+  background: rgba(91, 140, 255, .1);
+  border-radius: 10px;
+  padding: .6rem .75rem;
+  margin: 0 0 .85rem;
+  font-size: .88rem;
+}
+.sample-banner strong { color: var(--text); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: .6rem; margin: .25rem 0 1rem; }
+.stat {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: .7rem .75rem;
+}
+.stat .k { display: block; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.stat .v { display: block; font-size: 1.28rem; font-weight: 800; letter-spacing: -.03em; margin-top: .2rem; line-height: 1.1; }
+.stat .s { display: block; font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+.stat.hot { border-color: rgba(245, 197, 66, .45); }
+.callout {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: .75rem .85rem; font-size: .9rem; margin: 0 0 .9rem;
+}
+.callout strong { color: var(--text); }
+.hist-row {
+  display: grid; grid-template-columns: 6.5rem 1fr 2.2rem; gap: .55rem; align-items: center;
+  margin: .28rem 0; font-size: .8rem;
+}
+.hist-label { color: var(--muted); }
+.hist-track { background: #243044; border-radius: 999px; height: 10px; overflow: hidden; }
+.hist-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 999px;
+}
+.hist-count { text-align: right; font-variant-numeric: tabular-nums; }
+.price-wrap, .table-wrap { overflow-x: auto; }
+table.price, table.pcm { width: 100%; border-collapse: collapse; font-size: .82rem; }
+table.price th, table.price td, table.pcm th, table.pcm td {
+  text-align: left; padding: .4rem .45rem; border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+table.price th, table.pcm th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+table.price input, .mini-input, select.input.mode-select {
+  width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: .4rem .5rem; font: inherit; font-size: .82rem;
+}
+table.price input:focus, .mini-input:focus, select.input.mode-select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 255, .2);
+}
+table.price input.num { min-width: 5.5rem; }
+.price-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.drop-target.drag { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+@media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+.option-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .85rem; }
+@media (max-width: 700px) { .option-row { grid-template-columns: 1fr; } }
+.doc-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.doc-table th, .doc-table td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.doc-table th { color: var(--muted); font-weight: 600; }
+.doc-table code { font-family: var(--mono); font-size: .78rem; color: var(--accent-2); }
+.template-pre {
+  font-family: var(--mono); font-size: .75rem; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: .75rem; overflow: auto; margin: .5rem 0 0;
+}
+.tight { margin-top: 0; }
+.stack { margin-top: 1.25rem; }
+.hint strong { color: var(--text); }
+.notes { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: .86rem; }
+.notes li { margin: .35rem 0; }
+.num-right { text-align: right; font-variant-numeric: tabular-nums; }
+button.small { padding: .35rem .55rem; font-size: .78rem; }
+.mono { font-family: var(--mono); font-size: .78rem; }
