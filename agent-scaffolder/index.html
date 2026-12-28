@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Scaffolding Builder — Arup Banerjee Labs</title>
+  <meta name="description" content="Free, browser-only builder: turn a plain-English business idea into a guardrailed plain-Python AI agent scaffold. Review the master prompt, then download the project. Nothing is uploaded." />
+  <meta name="author" content="Arup Kumar Banerjee — Little Elm, Texas" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'" />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../shared/labs.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">AS</div>
+        <div>Agent Scaffolding Builder<span class="brand-sub">Arup Banerjee Labs · free · runs in this tab</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="hub-link" href="../index.html">← Labs hub</a>
+        <div class="badge-privacy">Nothing uploaded · no signup</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Turn a plain-English idea into a <span>guardrailed Python agent scaffold</span>.</h1>
+      <p class="hero-lead as-lead">
+        Answer a short questionnaire, review the Master Prompt in plain English, then download a readable
+        plain-Python project. No LangChain. No LangGraph. No account. This page never calls a model and never
+        uploads what you type.
+      </p>
+      <p class="heuristic-label" role="note"><strong>Starter scaffold, not a finished product.</strong>
+        The generated files are a readable starting point. You still review the prompt, set your own API key on the host,
+        and test before anyone uses the agent.</p>
+      <p class="privacy-line"><strong>Nothing is uploaded.</strong> There are no network calls with your answers.
+        There is no signup and no analytics on this page. The Content-Security-Policy blocks network requests.
+        Saved prompt versions stay in this browser only.</p>
+      <div class="trust">
+        <span>Client-side only</span>
+        <span>No account</span>
+        <span>Free forever</span>
+        <span>Starter presets included</span>
+      </div>
+    </section>
+
+    <nav class="step-nav" aria-label="Builder steps">
+      <button type="button" class="step-pill on" data-step="1" id="pill-1">1 · Intake</button>
+      <button type="button" class="step-pill" data-step="2" id="pill-2">2 · Manual prompt review</button>
+      <button type="button" class="step-pill" data-step="3" id="pill-3">3 · Generate scaffold</button>
+    </nav>
+
+    <section class="card" id="step-1">
+      <h2>1 · Templated business-context intake</h2>
+      <p class="hint">Load a fictional starter, or fill the form yourself. Presets are non-financial shop and utility helpers.</p>
+      <div class="toolbar" id="preset-row">
+        <button type="button" data-preset="weather">Weather Lookup Assistant</button>
+        <button type="button" data-preset="faq">Local Clinic/Shop FAQ &amp; Hours Helper</button>
+        <button type="button" data-preset="inventory">Inventory/Order Status Checker</button>
+        <button type="button" class="ghost" id="btn-reset">Clear form</button>
+      </div>
+      <p class="sample-banner hidden" id="preset-flag" role="status"><strong>Sample preset.</strong> This is a fictional starter so you can try the full flow. Edit anything before you build.</p>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="f-name">Agent name</label>
+          <input class="mini-input" id="f-name" maxlength="80" />
+        </div>
+        <div>
+          <label class="field-label" for="f-role">Role</label>
+          <input class="mini-input" id="f-role" maxlength="120" />
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-domain">Business domain</label>
+          <input class="mini-input" id="f-domain" maxlength="160" />
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-does">What the agent should do</label>
+          <textarea class="input short" id="f-does"></textarea>
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-refuses">What the agent must refuse to do</label>
+          <textarea class="input short" id="f-refuses"></textarea>
+        </div>
+      </div>
+
+      <h3 class="subhead">Tools the agent can call</h3>
+      <p class="hint">Add, edit, or remove tools. Mark each tool read-only or action. Action tools need a person to confirm.</p>
+      <div id="tool-list"></div>
+      <div class="toolbar">
+        <button type="button" id="btn-add-tool">Add tool</button>
+      </div>
+      <label class="check-item"><input type="checkbox" id="f-mcp" /> Include an optional MCP tool stub in the generated project</label>
+
+      <h3 class="subhead">Safety and operations</h3>
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="f-rate">Visitor rate limit (messages per hour)</label>
+          <input class="mini-input" id="f-rate" type="number" min="1" max="500" value="20" />
+        </div>
+        <div>
+          <label class="field-label" for="f-host">Target cheap hosting platform</label>
+          <select class="input mode-select" id="f-host">
+            <option value="render">Render</option>
+            <option value="railway">Railway</option>
+            <option value="pythonanywhere">PythonAnywhere</option>
+            <option value="lambda">AWS Lambda</option>
+          </select>
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-input-rules">Input guardrail rules</label>
+          <textarea class="input short" id="f-input-rules"></textarea>
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-output-rules">Output guardrail rules</label>
+          <textarea class="input short" id="f-output-rules"></textarea>
+        </div>
+        <div class="span-2">
+          <label class="check-item"><input type="checkbox" id="f-flight" checked /> Flight-recorder logging (local JSONL)</label>
+        </div>
+        <div class="span-2">
+          <label class="field-label" for="f-evals">Eval test cases (one per line; use <code>-&gt;</code> before the expected result)</label>
+          <textarea class="input short" id="f-evals"></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="primary" id="btn-to-review">Review Master Prompt →</button>
+      </div>
+      <p class="hint" id="intake-status" role="status"></p>
+    </section>
+
+    <section class="card hidden" id="step-2">
+      <h2>2 · Manual prompt review</h2>
+      <p class="hint">This Master Prompt is yours. Edit it in plain English before anything is generated. Saved versions stay in this browser.</p>
+      <label class="field-label" for="master-prompt">Assembled Master Prompt</label>
+      <textarea class="input prompt-box" id="master-prompt" spellcheck="true"></textarea>
+      <div class="toolbar">
+        <button type="button" class="primary" id="btn-copy-prompt">Copy Master Prompt</button>
+        <button type="button" id="btn-rebuild-prompt">Rebuild from intake</button>
+        <button type="button" id="btn-save-version">Save prompt version</button>
+      </div>
+      <p class="hint" id="copy-warn"></p>
+
+      <h3 class="subhead">Prompt Registry</h3>
+      <div class="form-grid">
+        <div class="span-2">
+          <label class="field-label" for="version-name">Version name</label>
+          <input class="mini-input" id="version-name" maxlength="80" placeholder="Weather helper v1" />
+        </div>
+      </div>
+      <div id="version-list" class="version-list"></div>
+      <div class="toolbar">
+        <button type="button" id="btn-export-json">Export .json</button>
+        <button type="button" id="btn-export-md">Export .md</button>
+        <label class="btn" for="import-file">Import .json or .md</label>
+        <input type="file" id="import-file" accept=".json,.md,application/json,text/markdown,text/plain" hidden />
+        <button type="button" class="ghost" id="btn-clear-registry">Clear saved versions</button>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="ghost" id="btn-back-intake">← Back to intake</button>
+        <button type="button" class="primary" id="btn-to-generate">Generate scaffold →</button>
+      </div>
+      <p class="hint" id="review-status" role="status"></p>
+    </section>
+
+    <section class="card hidden" id="step-3">
+      <h2>3 · Generated plain-Python scaffold</h2>
+      <p class="hint">Preview every file, copy one file, or download the whole project as a .zip. The zip is built in this tab.</p>
+      <div class="file-layout">
+        <div>
+          <label class="field-label" for="file-pick">Project files</label>
+          <select class="input mode-select" id="file-pick" size="12"></select>
+        </div>
+        <div>
+          <label class="field-label" for="file-preview">File preview</label>
+          <textarea class="input prompt-box" id="file-preview" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" id="btn-copy-file">Copy this file</button>
+        <button type="button" class="primary" id="btn-download-zip">Download .zip</button>
+        <button type="button" class="ghost" id="btn-back-review">← Back to prompt review</button>
+      </div>
+      <p class="hint" id="gen-status" role="status"></p>
+    </section>
+
+    <section class="section">
+      <h2>Why this exists</h2>
+      <div class="card why-card">
+        <p>People who do not write code still need a clear prompt, a short tool list, and a few safety rails before anyone hosts an agent.
+          This builder keeps that middle prompt layer visible and editable, then writes a plain-Python project you can read.
+          Everything stays in the tab so a business idea and its prompt never have to be uploaded to try the flow.</p>
+        <p>If something looks wrong, <a href="https://github.com/ultimatixarup/arup-banerjee-labs/issues/new/choose" rel="noopener noreferrer">tell me on GitHub</a>.
+          Please redact secrets before you post.</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>Built by <strong>Arup Kumar Banerjee</strong> · Little Elm, Texas · Arup Banerjee Labs · <a href="mailto:arupkumar.banerjee@gmail.com">arupkumar.banerjee@gmail.com</a></div>
+      <div>Also on Labs: <a href="../agent-health-checker/index.html">Agent Health Checker</a> · <a href="../agent-ops-check/">agent-ops-check</a> · <a href="../index.html">Hub</a></div>
+      <div>This is a personal project created on my own time and equipment, and is not affiliated with or endorsed by my employer.</div>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="../shared/private-report.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
