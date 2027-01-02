@@ -428,3 +428,32 @@ button, .btn { max-width: 100%; white-space: normal; text-align: center; }
 .mvv-values strong { color: var(--text); font-size: 1rem; }
 .mvv-values span { overflow-wrap: anywhere; }
 .mvv-cta h3 { margin-top: 0; }
+
+/* Watch: 5-part video series. */
+.series-intro { margin-bottom: .85rem; }
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .85rem;
+}
+.series-card h3 { overflow-wrap: anywhere; }
+.series-card p.series-watch { margin: 0 0 .3rem; color: var(--text); font-weight: 700; font-size: .88rem; }
+.series-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+}
+.series-links a {
+  display: inline-block;
+  padding: .4rem .8rem;
+  border: 1px solid var(--accent-2);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .88rem;
+  text-decoration: none;
+}
+.series-links a:hover { text-decoration: underline; }
+.series-disclaimer { margin-top: .85rem; }
